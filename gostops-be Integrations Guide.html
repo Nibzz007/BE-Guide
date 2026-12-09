@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gostops-be Integrations Guide</title>
+<meta name="claude:search" content="A developer docs site explaining a Django backend's third-party integrations to engineers coming from mobile. It has a section sidebar, find-in-page search that highlights and cycles through matches, flow diagrams, a filterable vendor directory, ranked risks, a debugging playbook and an interactive PR checklist. It looks like a clean, modern product documentation site in light and dark themes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a calm developer reference, scanned more than read
+   IDEA a product docs site: sidebar, find-in-page, one idea per section
+   PICTURE layered architecture stack built in HTML, crisp at every width
+   COLOUR white or near-black ground, one blue accent; red, amber, green only for status
+   TYPE Inter 700 headings + Inter text, JetBrains Mono for code
+   LAYOUT sticky find bar; 268px sidebar + 880px column on a laptop; drawer + one column below 1024px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0e14);--panel:light-dark(#f7f8fa,#0f131b);--tile:light-dark(#ffffff,#161b26);--mute:light-dark(#f0f2f5,#1b2130);--dot:light-dark(#dde1e8,#1d2431);--line:light-dark(#e6e8ed,#1f2633);--line2:light-dark(#d2d7df,#2e3748);--text:light-dark(#0e1116,#e8ebf1);--text2:light-dark(#4a5466,#adb5c4);--text3:light-dark(#6b7385,#808a9c);--acc:light-dark(#2457e6,#82a7ff);--accbg:light-dark(#eef3ff,#142041);--accln:light-dark(#c8d6fe,#284180);--red:light-dark(#d92d20,#ff8d80);--redbg:light-dark(#fef3f2,#2a1416);--redln:light-dark(#fecdca,#5a2420);--amb:light-dark(#b54708,#fdb022);--ambbg:light-dark(#fffaeb,#291f0d);--ambln:light-dark(#fedf89,#5c4010);--grn:light-dark(#067647,#4fd18b);--grnbg:light-dark(#ecfdf3,#0c2619);--grnln:light-dark(#abefc6,#1c5136);--code:light-dark(#0f1420,#0a0d13);--hl:light-dark(#fff0a3,#5c4a00);--hlc:light-dark(#ffbf3c,#ffd23f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,h4{margin:0;color:var(--text);letter-spacing:-.02em;text-wrap:balance}
+a{color:var(--acc)}
+code{font:500 .84em/1.5 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-ligatures:none;background:var(--mute);border:1px solid var(--line);border-radius:6px;padding:.06em .38em;overflow-wrap:anywhere;color:var(--text)}
+.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+mark.hl{background:var(--hl);color:inherit;border-radius:3px;box-shadow:0 0 0 1px var(--hl)}
+mark.hl.cur{background:var(--hlc);color:#17130a;box-shadow:0 0 0 2px var(--hlc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.2-4.2"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-adown" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></symbol>
+<symbol id="i-aup" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+<symbol id="i-aright" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4M12 17h.01"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 16v-4M12 8h.01"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-checkc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+<symbol id="i-xc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m15 9-6 6M9 9l6 6"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></symbol>
+<symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5a14.5 14.5 0 0 1 0 19 14.5 14.5 0 0 1 0-19"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+<symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+<symbol id="i-radio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M4.9 19.1a10 10 0 0 1 0-14.2"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 4 14h8l-1 8 9-12h-8z"/></symbol>
+<symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+<symbol id="i-pulse" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+<symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20"/></symbol>
+<symbol id="i-bed" viewBox="0 0 24 24"><path d="M2 4v16M2 9h17a3 3 0 0 1 3 3v8M2 16h20M7 9v7"/></symbol>
+<symbol id="i-msg" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5"/><path d="m11 12 9.5-9.5M16 7l3 3M18.5 4.5l2 2"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 24 24"><path d="M5 12.6a10.5 10.5 0 0 1 14 0M1.5 9a15.5 15.5 0 0 1 21 0M8.5 16.1a5.5 5.5 0 0 1 7 0M12 20h.01"/></symbol>
+<symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2v9M18.4 6.6a9 9 0 1 1-12.8 0"/></symbol>
+<symbol id="i-flask" viewBox="0 0 24 24"><path d="M10 2v7.5L4.7 20.5a1 1 0 0 0 .9 1.5h12.8a1 1 0 0 0 .9-1.5L14 9.5V2M8.5 2h7M7 16h10"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-hash" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol>
+</svg>
+
+<style>
+.top{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+.top-in{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;height:60px;padding:0 20px;max-width:1440px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-weight:600;font-size:15px;white-space:nowrap}
+.logo{width:28px;height:28px;border-radius:8px;background:var(--text);color:var(--bg);display:grid;place-items:center;font:700 12px/1 Inter,sans-serif;letter-spacing:-.03em}
+.b1{color:var(--text2);font-weight:500}.bsep{color:var(--line2);margin:0 2px}
+.find{justify-self:center;width:min(580px,100%);display:flex;align-items:center;gap:2px;height:42px;padding:0 6px 0 12px;border:1px solid var(--line2);border-radius:10px;background:var(--panel);transition:border-color .15s,box-shadow .15s}
+.find:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px var(--accbg);background:var(--bg)}
+.find>.ic{color:var(--text3);margin-right:6px}
+.find input{flex:1;min-width:0;height:40px;border:0;outline:0;background:transparent;color:var(--text);font:16px Inter,system-ui,sans-serif}
+.find input::placeholder{color:var(--text3)}
+.find input::-webkit-search-cancel-button{display:none}
+.fc{font-size:13px;color:var(--text2);white-space:nowrap;font-variant-numeric:tabular-nums;padding:0 6px}
+.fc.no{color:var(--red);font-weight:500}
+.fk{font:500 12px "JetBrains Mono",monospace;color:var(--text3);border:1px solid var(--line2);border-radius:6px;padding:1px 7px;background:var(--bg);margin-left:4px}
+.ib{display:inline-grid;place-items:center;width:40px;height:40px;border:0;border-radius:8px;background:transparent;color:var(--text2);cursor:pointer}
+.ib.sm{width:32px;height:32px}
+.ib:hover:not(:disabled){background:var(--mute);color:var(--text)}
+.ib:disabled{opacity:.35;cursor:default}
+.int{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--red);background:var(--redbg);border:1px solid var(--redln);border-radius:999px;height:28px;padding:0 10px;white-space:nowrap}
+.int .ic{width:14px;height:14px}
+.menu{display:none}
+@media(max-width:1023px){.menu{display:inline-grid}.int,.b1,.bsep{display:none}.top-in{grid-template-columns:auto auto minmax(0,1fr);gap:10px;padding:0 12px}}
+@media(max-width:640px){.top-in{grid-template-columns:auto minmax(0,1fr);height:auto;padding:8px 12px 10px;row-gap:8px}.find{grid-column:1/-1;width:100%}.fk{display:none}html{scroll-padding-top:124px}}
+</style>
+<header class="top" id="top">
+  <div class="top-in">
+    <button class="ib menu" id="menu" type="button" aria-label="Open sections" aria-controls="side" aria-expanded="false"><svg class="ic"><use href="#i-menu"/></svg></button>
+    <a class="brand" href="#overview"><span class="logo" aria-hidden="true">gs</span><span class="b1">gostops-be</span><span class="bsep">/</span><span>Integrations guide</span></a>
+    <div class="find" role="search">
+      <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="q" type="search" placeholder="Find in this guide" aria-label="Find in this guide" autocomplete="off" spellcheck="false" enterkeyhint="search">
+      <span class="fc" id="fc" aria-live="polite"></span>
+      <button class="ib sm" id="fp" type="button" aria-label="Previous match (Shift+Enter)" title="Previous (Shift+Enter)" disabled><svg class="ic"><use href="#i-up"/></svg></button>
+      <button class="ib sm" id="fn" type="button" aria-label="Next match (Enter)" title="Next (Enter)" disabled><svg class="ic"><use href="#i-down"/></svg></button>
+      <button class="ib sm" id="fx" type="button" aria-label="Clear search" title="Clear (Esc)" hidden><svg class="ic"><use href="#i-x"/></svg></button>
+      <kbd class="fk" id="fk">/</kbd>
+    </div>
+    <span class="int"><svg class="ic"><use href="#i-lock"/></svg>Internal</span>
+  </div>
+</header>
+
+<style>
+.shell{display:grid;grid-template-columns:268px minmax(0,1fr);max-width:1440px;margin:0 auto}
+.side{position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;padding:28px 16px 28px 20px;border-right:1px solid var(--line)}
+.shead{display:none}
+.snav p{margin:22px 10px 6px;font-size:12.5px;font-weight:600;color:var(--text3)}
+.snav p:first-child{margin-top:0}
+.snav a{display:block;padding:7px 10px;border-radius:8px;color:var(--text2);text-decoration:none;font-size:14.5px;line-height:1.35}
+.snav a:hover{background:var(--mute);color:var(--text)}
+.snav a.on{background:var(--accbg);color:var(--acc);font-weight:600}
+.sfoot{margin:28px 10px 0;padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--text3);line-height:1.6}
+.main{padding:52px clamp(20px,5vw,72px) 96px}
+.main>*{max-width:880px}
+.scrim{position:fixed;inset:0;z-index:55;background:rgba(8,10,14,.5)}
+@media(max-width:1023px){.shell{grid-template-columns:minmax(0,1fr)}.side{position:fixed;z-index:60;top:0;left:0;bottom:0;height:auto;width:min(300px,86vw);padding-top:12px;background:var(--bg);transform:translateX(-104%);transition:transform .22s ease;box-shadow:0 10px 40px rgba(0,0,0,.28)}.side.open{transform:none}.shead{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px 10px;font-weight:600}}
+</style>
+<div class="shell">
+<aside class="side" id="side" aria-label="Sections">
+  <div class="shead"><span>Sections</span><button class="ib" id="sclose" type="button" aria-label="Close sections"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <nav class="snav" id="snav">
+    <p>Start here</p>
+    <a href="#overview">Overview</a><a href="#vocab">Backend vocabulary</a><a href="#codemap">Where the code lives</a>
+    <p>Core concepts</p>
+    <a href="#nets">Three safety nets</a><a href="#webhooks">Webhooks</a><a href="#stage">Stage vs production</a><a href="#flows">Key flows</a>
+    <p>Reference</p>
+    <a href="#vendors">Vendor directory</a><a href="#risks">Known risks</a><a href="#debug">Debugging playbook</a>
+    <p>Runbooks</p>
+    <a href="#webengage">WebEngage staging</a><a href="#checklist">PR checklist</a>
+  </nav>
+  <div class="sfoot">Source: integrations audit, 9 Dec 2026.<br>Code: gostops-be master at 11a93ba0.</div>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
+
+<style>
+.sec~.sec{margin-top:72px;padding-top:56px;border-top:1px solid var(--line)}
+h1{font-size:clamp(32px,4.2vw,44px);line-height:1.08;font-weight:700}
+h2{font-size:clamp(24px,2.8vw,30px);line-height:1.2;font-weight:700}
+h3{font-size:18px;line-height:1.35;font-weight:600;margin:44px 0 0}
+h2 .anc{color:var(--text3);opacity:0;margin-left:6px;vertical-align:middle;transition:opacity .15s}
+h2:hover .anc,.anc:focus-visible{opacity:1}
+.anc .ic{width:18px;height:18px}
+.lead{font-size:17px;line-height:1.65;color:var(--text2);margin:12px 0 0;max-width:68ch}
+.p{color:var(--text2);margin:10px 0 0;max-width:72ch}
+.metas{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.meta{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text2);background:var(--panel);border:1px solid var(--line);border-radius:999px;height:28px;padding:0 11px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:28px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:16px 16px 14px;background:var(--tile)}
+.stat b{display:block;font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat b.bad{color:var(--red)}
+.stat span{display:block;margin-top:6px;font-size:13.5px;line-height:1.4;color:var(--text2)}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.co{display:grid;grid-template-columns:20px minmax(0,1fr);gap:12px;margin-top:24px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:15px;line-height:1.6;color:var(--text)}
+.co>.ic{width:20px;height:20px;margin-top:1px;color:var(--text3)}
+.co.info{background:var(--accbg);border-color:var(--accln)}.co.info>.ic{color:var(--acc)}
+.co.warn{background:var(--ambbg);border-color:var(--ambln)}.co.warn>.ic{color:var(--amb)}
+.co.bad{background:var(--redbg);border-color:var(--redln)}.co.bad>.ic{color:var(--red)}
+.co.tip{background:var(--grnbg);border-color:var(--grnln)}.co.tip>.ic{color:var(--grn)}
+.dia{margin:28px 0 0}
+.dia-in{border:1px solid var(--line);border-radius:16px;padding:clamp(14px,3vw,28px);background-color:var(--panel);background-image:radial-gradient(var(--dot) 1px,transparent 1.4px);background-size:18px 18px}
+.dia figcaption{margin-top:10px;font-size:13.5px;line-height:1.55;color:var(--text3);max-width:80ch}
+.lay{font-size:12.5px;font-weight:600;color:var(--text3);margin:0 0 8px 2px}
+.tiles{display:grid;gap:10px}
+.t4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.t2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tile{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--tile);box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.tile>.ic{width:17px;height:17px;margin-top:2px;color:var(--text3)}
+.tile b{display:block;font-size:14px;line-height:1.3;font-weight:600}
+.tile span{display:block;margin-top:3px;font-size:12.5px;line-height:1.45;color:var(--text2)}
+.tile.hot{border-color:var(--redln);background:var(--redbg)}.tile.hot>.ic{color:var(--red)}
+.tile.flat{box-shadow:none;border-style:dashed;background:transparent}
+.grp{border:1.5px solid var(--line2);border-radius:14px;padding:14px;background:color-mix(in srgb,var(--panel) 50%,var(--bg))}
+.grp-h{display:flex;align-items:center;gap:8px;margin:0 0 12px 2px;font-size:14px;font-weight:600}
+.grp-h .ic{color:var(--text2)}
+.grp-h span{font-weight:400;color:var(--text3)}
+.grp .t2{margin-top:10px}
+.conn{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 28px}
+.cl{display:flex;flex-direction:column;align-items:center}
+.cl::before,.cl::after{content:"";width:1.5px;height:12px;background:var(--line2)}
+.cl span{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border:1px solid var(--line2);border-radius:999px;background:var(--tile);font-size:12.5px;font-weight:500;color:var(--text2);white-space:nowrap}
+.cl .ic{width:14px;height:14px}
+.paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.path{display:block;text-decoration:none;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--tile);transition:border-color .15s,box-shadow .15s}
+.path:hover{border-color:var(--accln);box-shadow:0 0 0 3px var(--accbg)}
+.path .ic{color:var(--acc);width:20px;height:20px}
+.path b{display:block;margin-top:10px;font-size:15px}
+.path span{display:block;margin-top:4px;font-size:14px;line-height:1.5;color:var(--text2)}
+@media(max-width:760px){.t4{grid-template-columns:repeat(2,minmax(0,1fr))}.paths{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.t4,.t2{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="main" id="content">
+
+<section class="sec" id="overview">
+  <h1>Third-party integrations</h1>
+  <p class="lead">How gostops-be talks to 30+ outside services, where that code lives, and where to look when one breaks. Written for developers coming from mobile.</p>
+  <div class="metas"><span class="meta">Source: integrations audit, 9 Dec 2026</span><span class="meta">Code: master at <code>11a93ba0</code> (7 Dec)</span></div>
+  <div class="co bad"><svg class="ic"><use href="#i-lock"/></svg><div><b>Internal only.</b> This guide names webhooks with no auth and places where secrets reach logs. Share it with the backend team only; elsewhere, talk in themes.</div></div>
+  <div class="stats">
+    <div class="stat"><b>263</b><span>Outbound vendor calls in the code</span></div>
+    <div class="stat"><b class="bad">232</b><span>Of those have no timeout</span></div>
+    <div class="stat"><b>10</b><span>Vendors report metrics to Grafana</span></div>
+    <div class="stat"><b class="bad">9</b><span>Places stop stage acting for real</span></div>
+  </div>
+  <figure class="dia">
+    <div class="dia-in">
+      <p class="lay">Clients</p>
+      <div class="tiles t4">
+        <div class="tile"><svg class="ic"><use href="#i-phone"/></svg><div><b>Guest app</b><span>Flutter</span></div></div>
+        <div class="tile"><svg class="ic"><use href="#i-phone"/></svg><div><b>goCrew app</b><span>Staff app, Flutter</span></div></div>
+        <div class="tile"><svg class="ic"><use href="#i-globe"/></svg><div><b>Website</b><span>Next.js</span></div></div>
+        <div class="tile"><svg class="ic"><use href="#i-user"/></svg><div><b>Staff admin</b><span>Admin panels</span></div></div>
+      </div>
+      <div class="conn"><div class="cl"><span><svg class="ic"><use href="#i-adown"/></svg>API calls</span></div></div>
+      <div class="grp">
+        <div class="grp-h"><svg class="ic"><use href="#i-server"/></svg>gostops-be <span>Django backend</span></div>
+        <div class="tiles t4">
+          <div class="tile"><svg class="ic"><use href="#i-code"/></svg><div><b>Views and APIs</b><span>Run inside the request. The app waits.</span></div></div>
+          <div class="tile"><svg class="ic"><use href="#i-radio"/></svg><div><b>Signals</b><span>Run after a database save. Easy to miss.</span></div></div>
+          <div class="tile"><svg class="ic"><use href="#i-clock"/></svg><div><b>Celery + beat</b><span>Background jobs and timers.</span></div></div>
+          <div class="tile hot"><svg class="ic"><use href="#i-zap"/></svg><div><b>Webhook URLs</b><span>Vendors call us here. Most skip auth.</span></div></div>
+        </div>
+        <div class="tiles t2">
+          <div class="tile flat"><svg class="ic"><use href="#i-db"/></svg><div><b>Database + Configuration rows</b><span>Hostels, bookings, feature switches</span></div></div>
+          <div class="tile flat"><svg class="ic"><use href="#i-pulse"/></svg><div><b>Logs and metrics</b><span>Shipped to Grafana Cloud</span></div></div>
+        </div>
+      </div>
+      <div class="conn"><div class="cl"><span><svg class="ic"><use href="#i-adown"/></svg>We call vendors</span></div><div class="cl"><span><svg class="ic"><use href="#i-aup"/></svg>Vendors call our webhooks</span></div></div>
+      <p class="lay">Vendors</p>
+      <div class="tiles t4">
+        <div class="tile"><svg class="ic"><use href="#i-card"/></svg><div><b>Money</b><span>Cashfree, Admitad, old PayU and Razorpay</span></div></div>
+        <div class="tile"><svg class="ic"><use href="#i-bed"/></svg><div><b>Rooms and pricing</b><span>eZee PMS, Google Hotel Center, OTAs, Rista</span></div></div>
+        <div class="tile"><svg class="ic"><use href="#i-msg"/></svg><div><b>Guest messaging</b><span>WebEngage, WATI, Exotel, FCM, SES, Gmail</span></div></div>
+        <div class="tile"><svg class="ic"><use href="#i-key"/></svg><div><b>Locks, ID and AI</b><span>Mosler, Alista, QID, Signzy, WiFi, Anthropic</span></div></div>
+      </div>
+    </div>
+    <figcaption>Traffic runs both ways. Apps only talk to our backend. Vendor code runs from four places inside it, and every log line ends up in Grafana Cloud.</figcaption>
+  </figure>
+  <h3>How to use this guide</h3>
+  <div class="paths">
+    <a class="path" href="#vocab"><svg class="ic"><use href="#i-book"/></svg><b>Learn the system</b><span>Read Backend vocabulary through Key flows once, top to bottom.</span></a>
+    <a class="path" href="#vendors"><svg class="ic"><use href="#i-search"/></svg><b>Look something up</b><span>Use the vendor directory and debugging playbook, or press / to find anything.</span></a>
+    <a class="path" href="#checklist"><svg class="ic"><use href="#i-checkc"/></svg><b>Before you open a PR</b><span>Run the checklist on any change that calls a vendor.</span></a>
+  </div>
+  <div class="co info"><svg class="ic"><use href="#i-info"/></svg><div><b>One unknown.</b> Nobody has checked stage's <code>.env</code> or database yet. Wherever this guide says "stage can…", read "stage can, if its env holds live keys". File:line refs point at commit <code>11a93ba0</code>; on an older checkout, search the function name.</div></div>
+</section>
+
+<style>
+.tw{margin-top:22px;border:1px solid var(--line);border-radius:12px;overflow-x:auto;background:var(--tile)}
+table{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.55}
+th{text-align:left;font-size:12.5px;font-weight:600;color:var(--text3);background:var(--panel);padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--text2)}
+td:first-child{color:var(--text);font-weight:600}
+tbody tr:last-child td{border-bottom:0}
+.flut{display:inline-block;font-size:13px;font-weight:500;color:var(--text);background:var(--mute);border-radius:6px;padding:2px 8px}
+.sub{display:block;font-size:13px;color:var(--text3);margin-top:4px;font-weight:400}
+@media(max-width:760px){.stack thead{display:none}.stack tr{display:block;padding:12px 14px;border-bottom:1px solid var(--line)}.stack tbody tr:last-child{border-bottom:0}.stack td{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:10px;padding:3px 0;border:0}.stack td::before{content:attr(data-l);font-size:12.5px;font-weight:600;color:var(--text3);padding-top:1px}.stack td:first-child{display:block;font-size:15px;padding-bottom:6px}.stack td:first-child::before{display:none}}
+</style>
+<section class="sec" id="vocab">
+  <h2>Backend vocabulary<a class="anc" href="#vocab" aria-label="Link to this section"><svg class="ic"><use href="#i-hash"/></svg></a></h2>
+  <p class="lead">Most backend ideas have a mobile cousin. Learn these once; the rest of the guide uses them freely.</p>
+  <div class="tw"><table class="stack"><thead><tr><th>Term</th><th>What it means here</th><th>In Flutter terms</th></tr></thead><tbody id="t-vocab"></tbody></table></div>
+</section>
+
+<section class="sec" id="codemap">
+  <h2>Where the code lives<a class="anc" href="#codemap" aria-label="Link to this section"><svg class="ic"><use href="#i-hash"/></svg></a></h2>
+  <p class="lead">Django splits the backend into apps, like feature modules in a Flutter project. Vendor code is usually in <code>utils/</code> first, then in the app that owns the feature.</p>
+  <div class="tw"><table class="stack"><thead><tr><th>Folder</th><th>What is in it</th><th>Open it when</th></tr></thead><tbody id="t-map"></tbody></table></div>
+  <div class="co tip"><svg class="ic"><use href="#i-bulb"/></svg><div><b>Find every copy.</b> One vendor often has two or three clients, such as <code>provider.py</code> and <code>provider_v2.py</code>. Before you fix one, grep the vendor URL or function name to find every caller.</div></div>
+</section>
+
+<style>
+.nets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:24px}
+.net{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--tile)}
+.net-h{display:flex;align-items:center;gap:10px}
+.nic{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:var(--accbg);color:var(--acc)}
+.net-h b{font-size:16px}
+.net p{margin:12px 0 0;font-size:14.5px;line-height:1.55;color:var(--text2)}
+.net .like{font-size:13.5px;color:var(--text3);margin-bottom:16px}
+.net-s{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);font-size:13.5px;color:var(--text2)}
+.net-s b{font-size:22px;font-weight:700;color:var(--red);margin-right:6px;font-variant-numeric:tabular-nums}
+@media(max-width:860px){.nets{grid-template-columns:minmax(0,1fr)}}
+.codeb{margin-top:24px;border-radius:12px;overflow:hidden;background:var(--code);border:1px solid var(--line)}
+.ctabs{display:flex;align-items:center;gap:2px;padding:6px 8px 0;border-bottom:1px solid #222a38;overflow-x:auto}
+.ctab{height:38px;padding:0 12px;border:0;border-bottom:2px solid transparent;background:none;color:#8e99ab;font:500 13.5px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.ctab:hover{color:#d5dce8}
+.ctab[aria-selected=true]{color:#fff;border-bottom-color:#82a7ff}
+.ccopy{margin:0 0 6px auto;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:1px solid #2a3344;border-radius:8px;background:#161c28;color:#c9d2e0;font:500 12.5px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.ccopy .ic{width:14px;height:14px}
+.ccopy:hover{background:#1e2634}
+.cpanel .cap{margin:0;padding:12px 18px 0;font-size:12.5px;color:#8e99ab}
+.cpanel pre{margin:0;padding:12px 18px 18px;overflow-x:auto;font:13px/1.7 "JetBrains Mono",ui-monospace,monospace;font-variant-ligatures:none;color:#e3e9f3}
+.tk{color:#ff9ac1}.ts{color:#9fe0b5}.tc{color:#7d889a}
+</style>
+<section class="sec" id="nets">
+  <h2>Three safety nets for every vendor call<a class="anc" href="#nets" aria-label="Link to this section"><svg class="ic"><use href="#i-hash"/></svg></a></h2>
+  <p class="lead">Each call to an outside service needs a timeout, metrics and an environment guard. Most of our calls have none of the three.</p>
+  <div class="nets">
+    <div class="net"><div class="net-h"><span class="nic"><svg class="ic"><use href="#i-clock"/></svg></span><b>Timeout</b></div><p>Without one, Python's <code>requests</code> waits forever. A slow vendor holds a web worker; enough of them and the app stops answering.</p><p class="like">In Flutter: dio's receiveTimeout</p><div class="net-s"><b>31</b>of 263 calls have one</div></div>
+    <div class="net"><div class="net-h"><span class="nic"><svg class="ic"><use href="#i-pulse"/></svg></span><b>Metrics</b></div><p><code>track_vendor_call</code> counts and times the call for Grafana. Without it, an outage stays invisible until guests complain.</p><p class="like">In Flutter: a Firebase Performance trace</p><div class="net-s"><b>10</b>vendor slugs are wrapped</div></div>
+    <div class="net"><div class="net-h"><span class="nic"><svg class="ic"><use href="#i-shield"/></svg></span><b>Environment guard</b></div><p>A <code>RUNNING_STATE</code> check that stops stage doing real things: refunds, WhatsApps, door PINs.</p><p class="like">In Flutter: checking Flavor.prod</p><div class="net-s"><b>9</b>places check it</div></div>
+  </div>
+  <div class="codeb">
+    <div class="ctabs" role="tablist" aria-label="Code examples">
+      <button class="ctab" role="tab" id="tab0" aria-selected="true" aria-controls="cp0" data-t="0">Today</button>
+      <button class="ctab" role="tab" id="tab1" aria-selected="false" aria-controls="cp1" data-t="1" tabindex="-1">Better, in Python</button>
+      <button class="ctab" role="tab" id="tab2" aria-selected="false" aria-controls="cp2" data-t="2" tabindex="-1">Same idea in Dart</button>
+      <button class="ccopy" id="ccopy" type="button"><svg class="ic"><use href="#i-copy"/></svg><span id="ccopyl">Copy</span></button>
+    </div>
+    <div class="cpanel" id="cp0" role="tabpanel" aria-labelledby="tab0" data-p="0"><p class="cap">The real shape of WebengageEvent, core/utils.py:3806</p><pre><span class="tc"># No timeout, no metrics, no stage guard.</span>
+response = requests.post(url, headers=headers, json=payload)
+<span class="tk">if</span> response.status_code != 201:
+    logger.error(f<span class="ts">"WebEngage failed: {payload}"</span>)  <span class="tc"># logs guest names to Grafana</span></pre></div>
+    <div class="cpanel" id="cp1" role="tabpanel" aria-labelledby="tab1" data-p="1" hidden><p class="cap">Illustrative. Check utils/metrics_util.py:150 for the exact signature; ghc_push.py is a real example to copy.</p><pre><span class="tk">from</span> django.conf <span class="tk">import</span> settings
+<span class="tk">from</span> utils.metrics_util <span class="tk">import</span> track_vendor_call
+
+<span class="tk">def</span> send_event(payload):
+    <span class="tc"># 1. Environment guard</span>
+    <span class="tk">if</span> settings.RUNNING_STATE != <span class="ts">"production"</span>:
+        logger.info(<span class="ts">"Skipping WebEngage on non-prod"</span>)
+        <span class="tk">return</span> None
+
+    <span class="tc"># 2. Metrics wrapper</span>
+    <span class="tk">with</span> track_vendor_call(<span class="ts">"webengage"</span>, <span class="ts">"event"</span>):
+        <span class="tc"># 3. Timeout</span>
+        resp = requests.post(url, headers=headers, json=payload, timeout=10)
+        resp.raise_for_status()  <span class="tc"># raise INSIDE the block</span>
+
+    logger.info(<span class="ts">"WebEngage ok event=%s user=%s"</span>, payload[<span class="ts">"eventName"</span>], payload[<span class="ts">"userId"</span>])
+    <span class="tk">return</span> resp</pre></div>
+    <div class="cpanel" id="cp2" role="tabpanel" aria-labelledby="tab2" data-p="2" hidden><p class="cap">The same three nets with dio, for comparison</p><pre>Future&lt;Response?&gt; sendEvent(Map&lt;String, dynamic&gt; payload) <span class="tk">async</span> {
+  <span class="tk">if</span> (!AppFlavor.isProd) <span class="tk">return</span> null;          <span class="tc">// environment guard</span>
+  <span class="tk">final</span> trace = FirebasePerformance.instance
+      .newTrace(<span class="ts">'webengage_event'</span>);            <span class="tc">// metrics</span>
+  <span class="tk">await</span> trace.start();
+  <span class="tk">try</span> {
+    <span class="tk">return await</span> dio.post(url, data: payload,
+        options: Options(receiveTimeout: <span class="tk">const</span> Duration(seconds: 10))); <span class="tc">// timeout</span>
+  } <span class="tk">finally</span> {
+    <span class="tk">await</span> trace.stop();
+  }
+}</pre></div>
+  </div>
+  <div class="co warn"><svg class="ic"><use href="#i-alert"/></svg><div><b>Metrics can lie.</b> <code>track_vendor_call</code> counts a call as a success unless an exception is raised inside its <code>with</code> block, and an HTTP 500 is not an exception in <code>requests</code>. So Grafana only shows timeouts and connection errors as failures today. Admin AI and Mosler v4 check the status outside the block.</div></div>
+</section>
+
+<style>
+.ladder{list-style:none;margin:28px 0 0;padding:0}
+.ladder>li{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr);gap:16px;padding-bottom:24px}
+.ladder>li:not(:last-child)::before{content:"";position:absolute;left:17.25px;top:40px;bottom:4px;width:1.5px;background:var(--line2)}
+.ldot{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--tile);border:1.5px solid var(--line2);font-weight:700;font-size:14px;color:var(--text)}
+.ldot .ic{width:16px;height:16px}
+.ldot.ok{background:var(--grnbg);border-color:var(--grnln);color:var(--grn)}
+.lb{padding-top:6px}
+.lb b{display:block;font-size:16px;line-height:1.4}
+.lb p{margin:6px 0 10px;font-size:15px;color:var(--text2);max-width:68ch}
+.lb>.ls{display:block;margin-top:2px;font-size:14.5px;color:var(--text2)}
+.fail{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border:1px solid var(--redln);border-radius:999px;background:var(--redbg);color:var(--red);font-size:13px;font-weight:600}
+.fail .ic{width:15px;height:15px}
+.badge{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border:1px solid;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.b-red{color:var(--red);background:var(--redbg);border-color:var(--redln)}
+.b-amb{color:var(--amb);background:var(--ambbg);border-color:var(--ambln)}
+.b-grn{color:var(--grn);background:var(--grnbg);border-color:var(--grnln)}
+.b-neu{color:var(--text2);background:var(--mute);border-color:var(--line2)}
+</style>
+<section class="sec" id="webhooks">
+  <h2>Webhooks: when vendors call us<a class="anc" href="#webhooks" aria-label="Link to this section"><svg class="ic"><use href="#i-hash"/></svg></a></h2>
+  <p class="lead">A webhook is a URL on our backend that a vendor calls when something happens on their side: think of it as a push notification for the server. Most of ours skip the first check below, so anyone who knows the URL can pretend to be the vendor.</p>
+  <ol class="ladder" aria-label="What a safe webhook checks">
+    <li><span class="ldot"><svg class="ic"><use href="#i-zap"/></svg></span><div class="lb"><b>A vendor sends a POST to our URL</b><span class="ls">A payment succeeded, a booking landed in eZee, a door lock changed.</span></div></li>
+    <li><span class="ldot">1</span><div class="lb"><b>Is it really the vendor?</b><p>Verify an HMAC signature or shared token with <code>hmac.compare_digest</code>, not <code>==</code>. An IP allowlist only works with a header our load balancer sets; the leftmost <code>X-Forwarded-For</code> can be faked.</p><span class="fail"><svg class="ic"><use href="#i-xc"/></svg>No: reject with 401</span></div></li>
+    <li><span class="ldot">2</span><div class="lb"><b>Have we seen this event before?</b><p>Vendors retry, so handling the same event twice must be safe. Cashfree's handler does this well with <code>select_for_update</code> and a skip-if-success check (<code>utils/payment_util.py:712-721</code>).</p><span class="fail"><svg class="ic"><use href="#i-xc"/></svg>Yes: return 200, do nothing</span></div></li>
+    <li><span class="ldot">3</span><div class="lb"><b>Does the data match our record?</b><p>Compare the amount to our own order. Better still, re-fetch the status from the vendor by id instead of trusting the body. QID does this, which limits its risk.</p><span class="fail"><svg class="ic"><use href="#i-xc"/></svg>No: reject and alert</span></div></li>
+    <li><span class="ldot ok"><svg class="ic"><use href="#i-check"/></svg></span><div class="lb"><b>Process it</b><span class="ls">Update the database, then send messages.</span></div></li>
+  </ol>
+  <div class="co tip" style="margin-top:4px"><svg class="ic"><use href="#i-bulb"/></svg><div><b>Spot a public URL.</b> In Django, <code>authentication_mode="none"</code> on a view means anyone can call it.</div></div>
+  <h3>Our webhooks today</h3>
+  <div class="tw"><table class="stack"><thead><tr><th>Webhook</th><th>Code</th><th>Checks sender?</th><th>What a fake call could do</th></tr></thead><tbody id="t-hooks"></tbody></table></div>
+</section>
+
+<style>
+.sv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"s p" "c1 c2" "r r";column-gap:16px}
+.s-st{grid-area:s}.s-pr{grid-area:p}.s-c1{grid-area:c1}.s-c2{grid-area:c2}.s-r{grid-area:r}
+.srv{border:1px solid var(--line2);border-radius:12px;background:var(--tile);padding:14px 16px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.srv-h{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:14.5px;font-weight:600}
+.srv-h .ic{color:var(--text2)}
+.srv-h .badge{margin-left:auto}
+.srv ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.55;color:var(--text2)}
+.srv li{margin:3px 0}
+.vc{display:flex;flex-direction:column;align-items:center;padding:0 0 2px}
+.vl{width:2px;height:14px;background:var(--line2)}
+.vl.bad{background:repeating-linear-gradient(var(--red) 0 4px,transparent 4px 7px)}
+.vt{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border:1px solid var(--line2);border-radius:999px;background:var(--tile);font-size:12.5px;font-weight:500;color:var(--text2);white-space:nowrap}
+.vt.bad{color:var(--red);border-color:var(--redln);background:var(--redbg);font-weight:600}
+.vt .ic{width:14px;height:14px}
+.vg2{display:inline-flex;align-items:center;gap:5px;margin:6px 0 2px;font-size:12px;font-weight:500;color:var(--grn)}
+.vg2 .ic{width:14px;height:14px}
+.va{color:var(--text3);margin-top:-3px}
+.va.bad{color:var(--red)}
+.s-r{border:1.5px solid var(--line2);border-radius:14px;padding:14px;background:color-mix(in srgb,var(--panel) 50%,var(--bg))}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 36px;margin-top:28px}
+.cols h4{font-size:15px;margin-bottom:12px}
+.nl{margin:0;padding-left:20px;font-size:14.5px;color:var(--text2)}
+.nl li{margin:0 0 10px;padding-left:4px}
+.nl b{color:var(--text)}
+.okl{list-style:none;margin:0;padding:0;font-size:14.5px;color:var(--text2)}
+.okl li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;margin-bottom:10px}
+.okl .ic{width:17px;height:17px;margin-top:3px;color:var(--grn)}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.sv{grid-template-columns:minmax(0,1fr);grid-template-areas:"s" "c1" "p" "c2" "r"}}
+</style>
+<section class="sec" id="stage">
+  <h2>Stage vs production<a class="anc" href="#stage" aria-label="Link to this section"><svg class="ic"><use href="#i-hash"/></svg></a></h2>
+  <p class="lead">Stage is not walled off from real guests. If its env holds live keys, a test on stage can cancel a real eZee booking, refund real money or message a real guest. In mobile terms: a staging flavor that shipped with the production Firebase project and the live payment key.</p>
+  <figure class="dia">
+    <div class="dia-in sv">
+      <div class="srv s-st"><div class="srv-h"><svg class="ic"><use href="#i-flask"/></svg>Stage server<span class="badge b-neu">newqa</span></div><ul><li>Database is a copy of prod for hostels</li><li>Holds live eZee keys, real phone numbers and device tokens</li><li>Vendor keys in <code>.env</code>: not checked yet</li><li><code>RUN_STATE</code> is not production</li></ul></div>
+      <div class="srv s-pr"><div class="srv-h"><svg class="ic"><use href="#i-server"/></svg>Production server</div><ul><li>Live keys and real data</li><li><code>RUN_STATE</code> is production</li><li>The only server that should act on real guests and money</li></ul></div>
+      <div class="vc s-c1"><span class="vl bad"></span><span class="vt bad"><svg class="ic"><use href="#i-alert"/></svg>Most calls: no guard</span><span class="vg2"><svg class="ic"><use href="#i-shield"/></svg>Only 9 guarded paths stop here</span><span class="vl bad"></span><svg class="ic va bad"><use href="#i-down"/></svg></div>
+      <div class="vc s-c2"><span class="vl"></span><span class="vt">Intended</span><span class="vl"></span><svg class="ic va"><use href="#i-down"/></svg></div>
+      <div class="s-r"><div class="grp-h"><svg class="ic"><use href="#i-globe"/></svg>Real world <span>live vendors, real guests</span></div>
+        <div class="tiles t4">
+          <div class="tile"><svg class="ic"><use href="#i-bed"/></svg><div><b>eZee property</b><span>Cancel, check-in, folio</span></div></div>
+          <div class="tile"><svg class="ic"><use href="#i-phone"/></svg><div><b>Guest phones</b><span>WhatsApp, SMS, push</span></div></div>
+          <div class="tile"><svg class="ic"><use href="#i-card"/></svg><div><b>Money</b><span>Refunds, payment links</span></div></div>
+          <div class="tile"><svg class="ic"><use href="#i-key"/></svg><div><b>Doors and WiFi</b><span>PINs, WiFi logins</span></div></div>
+        </div></div>
+    </div>
+  </figure>
+  <div class="cols">
+    <div><h4>Why it happens</h4><ol class="nl">
+      <li><b>Hardcoded live URLs.</b> eZee's URL is hardcoded (<code>project/settings.py:381</code> and ~15 other files), <code>payments_of_order</code> always calls live Cashfree, and WebEngage fallbacks carry the prod licence.</li>
+      <li><b>The stage database is a prod copy.</b> Hostel rows hold live eZee credentials, real phones and device tokens.</li>
+      <li><b>Few guards.</b> Only 9 places check <code>RUNNING_STATE</code>. The WiFi, Famepilot and Gmail-watch jobs run on every environment.</li></ol></div>
+    <div><h4>Guarded today</h4><ul class="okl">
+      <li><svg class="ic"><use href="#i-check"/></svg><span>v4/v5 booking create (<code>utils/booking_util.py:73-90</code>)</span></li>
+      <li><svg class="ic"><use href="#i-check"/></svg><span>RMS push to eZee and Google Hotel Center push</span></li>
+      <li><svg class="ic"><use href="#i-check"/></svg><span>Login and signup OTP SMS, Zoho CRM leads, Turnstile</span></li>
+      <li><svg class="ic"><use href="#i-check"/></svg><span>Prod-only beat jobs, RocketChat names, robots.txt</span></li></ul></div>
+  </div>
+  <div class="co bad"><svg class="ic"><use href="#i-alert"/></svg><div><b>Until stage's <code>.env</code> is confirmed as sandbox,</b> do not trigger refunds, cancels, check-ins, lock changes or guest messages on stage. Test bookings on a hostel listed in <code>non_prod_ezee_hostels</code>.</div></div>
+</section>
+
+<style>
+.seq{list-style:none;margin:22px 0 0;padding:0}
+.sq{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px 16px;padding-bottom:22px}
+.sq:not(:last-child)::before{content:"";position:absolute;left:16.25px;top:38px;bottom:2px;width:1.5px;background:var(--line2)}
+.sqn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line2);background:var(--tile);font-weight:700;font-size:14px}
+.sqf{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding-top:5px}
+.sqf .ic{width:14px;height:14px;color:var(--text3)}
+.act{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:6px;background:var(--mute);font-size:12.5px;font-weight:600;color:var(--text);white-space:nowrap}
+.act i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.a-app{--c:var(--acc)}.a-be{--c:var(--text2)}.a-cf{--c:light-dark(#7a5af8,#a993fb)}.a-ez{--c:light-dark(#0e9384,#2ed3b7)}.a-we{--c:light-dark(#dd2590,#f670c7)}
+.sqb{grid-column:2}
+.sqb b{font-size:15px}
+.sqb p{margin:2px 0 0;font-size:14.5px;color:var(--text2)}
+.sqc{display:block;margin-top:6px;font-size:13px;color:var(--text3)}
+.sq.key .sqn{background:var(--acc);border-color:var(--acc);color:#fff}
+.sq.key .sqb b{color:var(--acc)}
+.src{border:1px solid var(--redln);background:var(--redbg);border-radius:12px;padding:14px 16px}
+.src-h{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;font-size:15px;font-weight:600}
+.src-h .ic{color:var(--red)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pipe{display:flex;align-items:stretch;gap:6px}
+.pn{flex:1;border:1px solid var(--line);border-radius:10px;background:var(--tile);padding:12px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.pn b{display:block;font-size:14px;line-height:1.3}
+.pn span{display:block;margin-top:3px;font-size:12.5px;line-height:1.45;color:var(--text2)}
+.pn.hot{border-color:var(--redln);background:var(--redbg)}
+.pa{display:grid;place-items:center;flex:none;color:var(--text3)}
+.pa .ic{width:16px;height:16px}
+@media(max-width:640px){.pipe{flex-direction:column}.pa{height:20px}.pa .ic{transform:rotate(90deg)}}
+</style>
+<section class="sec" id="flows">
+  <h2>Key flows<a class="anc" href="#flows" aria-label="Link to this section"><svg class="ic"><use href="#i-hash"/></svg></a></h2>
+  <p class="lead">Two flows cause most vendor tickets: paying for a stay, and what happens after eZee tells us about a booking.</p>
+  <h3>Booking and payment (v4/v5 stay)</h3>
+  <p class="p">The app never decides that a payment succeeded. The backend waits for Cashfree's webhook in step 6. It's the same rule as on mobile: trust the server, not the client's "success" callback.</p>
+  <ol class="seq" id="seq"></ol>
+  <div class="co info" style="margin-top:4px"><svg class="ic"><use href="#i-info"/></svg><div><b>If step 6 never comes,</b> a Celery task runs 10 minutes after step 3 (<code>payment/tasks.py:11</code>). If Cashfree has no payment, it builds a fake FAILED webhook that marks the booking failed and frees the coupon. If Celery is off or the fetch fails, nothing happens and the coupon stays held.</div></div>
+  <h3>After eZee has the booking</h3>
+  <p class="p">When a booking lands in eZee, ours or from an OTA, eZee calls our booking webhook. That one request does everything below, mostly without timeouts, so one slow lock vendor slows the whole chain.</p>
+  <figure class="dia">
+    <div class="dia-in">
+      <div class="src"><div class="src-h"><svg class="ic"><use href="#i-zap"/></svg>eZee booking webhook<code>core/views_v2.py:2007</code></div><div class="tags"><span class="badge b-red">No auth</span><span class="badge b-red">No dedupe</span><span class="badge b-amb">Runs inside the request</span></div></div>
+      <div class="conn"><div class="cl"><span><svg class="ic"><use href="#i-adown"/></svg>One request does all of this</span></div></div>
+      <div class="tiles t4">
+        <div class="tile"><svg class="ic"><use href="#i-user"/></svg><div><b>Guest profile</b><span>Created or updated</span></div></div>
+        <div class="tile"><svg class="ic"><use href="#i-key"/></svg><div><b>Door and cabin PINs</b><span>Mosler, Alista (core/ezee_util.py:172-177)</span></div></div>
+        <div class="tile"><svg class="ic"><use href="#i-power"/></svg><div><b>Room power</b><span>EMS (core/ezee_handler_util.py:49)</span></div></div>
+        <div class="tile"><svg class="ic"><use href="#i-wifi"/></svg><div><b>WiFi login</b><span>Spectra or BhaiFi, then a WiFi WhatsApp via WebEngage</span></div></div>
+      </div>
+      <p class="lay" style="margin-top:26px">The rate webhook is a second entry point</p>
+      <div class="pipe">
+        <div class="pn hot"><b>eZee rate webhook</b><span>ezee/views.py:137, no auth</span></div><span class="pa"><svg class="ic"><use href="#i-aright"/></svg></span>
+        <div class="pn"><b>Prices saved</b><span>Rates and occupancy overwritten</span></div><span class="pa"><svg class="ic"><use href="#i-aright"/></svg></span>
+        <div class="pn"><b>RMS repricing</b><span>utils/rms/</span></div><span class="pa"><svg class="ic"><use href="#i-aright"/></svg></span>
+        <div class="pn"><b>Pushed out</b><span>To eZee and Google</span></div>
+      </div>
+    </div>
+    <figcaption>Both eZee webhooks accept calls from anyone. A fake booking call creates real PINs and WiFi accounts; a fake rate call changes the prices guests see on Google.</figcaption>
+  </figure>
+  <div class="co warn"><svg class="ic"><use href="#i-radio"/></svg><div><b>A hidden chain.</b> Saving an OTA booking fires a <code>post_save</code> signal (<code>ezee/signals.py:23</code>). 90 seconds later, Celery creates a Cashfree payment link and sends it to the guest by WATI or WebEngage (<code>payment/utils.py:323</code>). Nothing in the view that saved the booking tells you this happens.</div></div>
+</section>
+
+<style>
+.vtools{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:24px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:10px;background:var(--mute)}
+.seg button{height:34px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--text2);font:500 13.5px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.seg button:hover{color:var(--text)}
+.seg button[aria-pressed=true]{background:var(--tile);color:var(--text);box-shadow:0 1px 2px rgba(16,24,40,.1),0 0 0 1px var(--line)}
+.sw{display:inline-flex;align-items:center;gap:10px;font-size:14px;color:var(--text2);cursor:pointer;user-select:none;min-height:36px}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw .tr{position:relative;width:36px;height:20px;border-radius:999px;background:var(--line2);transition:background .15s}
+.sw .tr::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+.sw input:checked+.tr{background:var(--red)}
+.sw input:checked+.tr::after{transform:translateX(16px)}
+.sw input:focus-visible+.tr{outline:2px solid var(--acc);outline-offset:2px}
+.vcount{margin-left:auto;font-size:13.5px;color:var(--text3);font-variant-numeric:tabular-nums}
+.vlist{margin-top:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--tile)}
+.vgh{display:flex;align-items:center;gap:8px;padding:9px 16px;background:var(--panel);border-bottom:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--text2)}
+.vgh .ic{width:15px;height:15px;color:var(--text3)}
+.vr{border-bottom:1px solid var(--line)}
+.vr summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto 18px;gap:14px;align-items:center;padding:13px 16px;cursor:pointer}
+.vr summary::-webkit-details-marker{display:none}
+.vr summary:hover,.vr[open] summary{background:var(--panel)}
+.vn{display:block;font-size:15px;font-weight:600;color:var(--text)}
+.vu{display:block;margin-top:1px;font-size:13.5px;color:var(--text2)}
+.chev{color:var(--text3);transition:transform .15s}
+.vr[open] .chev{transform:rotate(180deg)}
+.vb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px;padding:6px 16px 18px;background:var(--panel)}
+.vk>span{display:block;margin-bottom:4px;font-size:12.5px;font-weight:600;color:var(--text3)}
+.vk p{margin:0;font-size:14px;line-height:1.6;color:var(--text)}
+.vk.w{grid-column:1/-1;padding:12px 14px;border:1px solid var(--redln);border-radius:10px;background:var(--redbg)}
+.vk.w>span{color:var(--red)}
+.fo{display:none!important}
+.vempty{padding:28px 16px;text-align:center;font-size:14.5px;color:var(--text3)}
+@media(max-width:640px){.vb{grid-template-columns:minmax(0,1fr)}.vcount{margin-left:0;width:100%}}
+</style>
+<section class="sec" id="vendors">
+  <h2>Vendor directory<a class="anc" href="#vendors" aria-label="Link to this section"><svg class="ic"><use href="#i-hash"/></svg></a></h2>
+  <p class="lead">Every outside service the backend calls. Open a row for where its code starts, its config and its traps. The badge is stage risk: what stage could do to real guests or money if its env holds live keys.</p>
+  <div class="vtools">
+    <div class="seg" id="seg" role="group" aria-label="Filter by area">
+      <button type="button" data-a="all" aria-pressed="true">All</button>
+      <button type="button" data-a="money" aria-pressed="false">Money</button>
+      <button type="button" data-a="rooms" aria-pressed="false">Rooms and cafe</button>
+      <button type="button" data-a="msg" aria-pressed="false">Messaging</button>
+      <button type="button" data-a="ops" aria-pressed="false">Locks, ID, infra</button>
+    </div>
+    <label class="sw" for="fhi"><input type="checkbox" id="fhi"><span class="tr"></span>High risk only</label>
+    <span class="vcount" id="vcount"></span>
+  </div>
+  <div class="vlist" id="vlist"></div>
+  <p class="p" style="font-size:14px">OpenRouter and Metabase are not used by the backend.</p>
+</section>
+
+<style>
+.risks{list-style:none;margin:22px 0 0;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--tile);overflow:hidden}
+.rk{display:grid;grid-template-columns:26px minmax(0,1.45fr) 76px minmax(0,1.1fr);gap:4px 16px;align-items:start;padding:14px 16px;border-bottom:1px solid var(--line)}
+.rk:last-child{border-bottom:0}
+.rn{font-size:14px;font-weight:700;color:var(--text3);font-variant-numeric:tabular-nums;padding-top:1px}
+.rt b{display:block;font-size:14.5px;line-height:1.45;color:var(--text)}
+.rt span{display:block;margin-top:3px;font-size:13px;color:var(--text3)}
+.rf{font-size:13.5px;line-height:1.5;color:var(--text2)}
+.rf i{display:block;font-style:normal;font-size:12px;font-weight:600;color:var(--text3)}
+@media(max-width:760px){.rk{grid-template-columns:26px minmax(0,1fr) auto;row-gap:8px}.rf{grid-column:2/-1}}
+</style>
+<section class="sec" id="risks">
+  <h2>Known risks, ranked<a class="anc" href="#risks" aria-label="Link to this section"><svg class="ic"><use href="#i-hash"/></svg></a></h2>
+  <p class="lead">If your change touches code near one of these, fix it or flag it in the PR. Tier 0 means money, guests, keys or locks.</p>
+  <ol class="risks" id="risklist"></ol>
+</section>
+
+<style>
+.gen{list-style:none;margin:16px 0 0;padding:0;counter-reset:g;display:grid;gap:12px}
+.gen li{counter-increment:g;display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;font-size:15px;color:var(--text2)}
+.gen li::before{content:counter(g);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--mute);color:var(--text);font-size:13px;font-weight:700}
+</style>
+<section class="sec" id="debug">
+  <h2>Debugging playbook<a class="anc" href="#debug" aria-label="Link to this section"><svg class="ic"><use href="#i-hash"/></svg></a></h2>
+  <p class="lead">Start from what the guest or staff member saw. Find the row, open the first file, then follow the callers.</p>
+  <div class="tw"><table class="stack"><thead><tr><th>Symptom</th><th>Vendor</th><th>Look here first</th><th>Then check</th></tr></thead><tbody id="t-dbg"></tbody></table></div>
+  <h3>For any vendor bug</h3>
+  <ol class="gen" id="gen"></ol>
+</section>
+
+<style>
+.why{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px}
+.wy{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;padding:14px 16px;border:1px solid var(--ambln);border-radius:12px;background:var(--ambbg);font-size:14.5px;line-height:1.55;color:var(--text)}
+.wy .ic{width:17px;height:17px;margin-top:3px;color:var(--amb)}
+@media(max-width:700px){.why{grid-template-columns:minmax(0,1fr)}}
+.stp{list-style:none;margin:32px 0 0;padding:0;counter-reset:s}
+.stp>li{position:relative;padding:0 0 30px 52px;counter-increment:s}
+.stp>li::before{content:counter(s);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--accbg);border:1.5px solid var(--accln);color:var(--acc);font-size:14px;font-weight:700}
+.stp>li:not(:last-child)::after{content:"";position:absolute;left:16.25px;top:40px;bottom:6px;width:1.5px;background:var(--line2)}
+.stp h4{margin:5px 0 4px;font-size:16px}
+.stp>li>p{margin:0;font-size:14.5px;color:var(--text2)}
+.stp ul{margin:10px 0 0;padding-left:18px;font-size:14.5px;color:var(--text2)}
+.stp ul li{margin:6px 0}
+.stp .tw{margin-top:14px}
+</style>
+<section class="sec" id="webengage">
+  <h2>Runbook: move stage to WebEngage staging<a class="anc" href="#webengage" aria-label="Link to this section"><svg class="ic"><use href="#i-hash"/></svg></a></h2>
+  <p class="lead">Goal: stage sends every WebEngage event to the new staging account and can never reach production, even if an env var is missing. It takes env changes on the stage box plus one small backend PR.</p>
+  <div class="why">
+    <div class="wy"><svg class="ic"><use href="#i-alert"/></svg><div><b>Set up twice.</b> <code>WebengageEvent</code> reads settings; <code>WebEngageUtil</code> reads <code>os.getenv</code>. Two env sets to keep in sync.</div></div>
+    <div class="wy"><svg class="ic"><use href="#i-alert"/></svg><div><b>Falls back to prod.</b> A missing URL var falls back to the production licence (<code>utils/webengage_util.py:136,160</code>).</div></div>
+    <div class="wy"><svg class="ic"><use href="#i-alert"/></svg><div><b>One var, two jobs.</b> Login OTP and WiFi creds both read <code>WEBENGAGE_WIFI_CREDS_URL</code>.</div></div>
+    <div class="wy"><svg class="ic"><use href="#i-alert"/></svg><div><b>Hardcoded Lambda.</b> The chat Lambda URL is prod (<code>utils/communication/notification_handler.py:75</code>).</div></div>
+  </div>
+  <ol class="stp">
+    <li><h4>Set the stage env</h4><p>Back up <code>/home/ubuntu/stage/project/.env</code> first, then set these to the staging account's values.</p>
+      <div class="tw"><table class="stack"><thead><tr><th>Env var</th><th>Read by</th><th>Set to</th></tr></thead><tbody id="t-env"></tbody></table></div>
+      <ul><li>Reload stage only: <code>touch /etc/uwsgi/sites/newqa.ini</code>, then restart the stage Celery workers and beat under supervisor.</li><li>Set the stage <code>webengage_or_wati</code> row to the WebEngage path.</li><li>Check that <code>WATI_*</code>, <code>EXOTEL_*</code>, <code>CASHFREE_*</code>, <code>RISTA_*</code>, <code>QID_*</code> and the other vendor vars are sandbox or blank. Report names only.</li></ul></li>
+    <li><h4>Ship one backend PR</h4><p>Tier 0, backward compatible. Every change goes at the three WebEngage choke points.</p><ul>
+      <li>One config: add <code>settings.WEBENGAGE_BASE_URL</code> and make both clients read settings.</li>
+      <li>Remove the prod-licence fallbacks. A missing var should fail and log.</li>
+      <li>Split the OTP URL into <code>WEBENGAGE_WHATSAPP_OTP_URL</code>, and move the Lambda URL to <code>WEBENGAGE_CHAT_LAMBDA_URL</code>.</li>
+      <li>Add a guard such as <code>is_prod_webengage_target()</code>: outside production, refuse any call to the prod licence.</li>
+      <li>Add <code>timeout=10</code> and <code>track_vendor_call</code>; raise on non-2xx inside the block.</li>
+      <li>Log the event name, user id and status only. Add tests for the guard, the split and the timeout.</li></ul></li>
+    <li><h4>Cover channels outside WebEngage</h4><p>WATI, Exotel, FCM, guest email and Gmail send need a stage allowlist, not a full block, so testers still get messages.</p><ul>
+      <li>One <code>stage_messaging_allowlist</code> Configuration row, like <code>bypass_otp_list</code>. Outside production, send only to listed recipients, and fail closed.</li>
+      <li>Gate <code>generate_wifi_creds</code>, <code>push_feedbacks_to_famepilot</code> and <code>watch_gmail_inboxes</code> to production.</li></ul></li>
+    <li><h4>Verify on stage</h4><ul>
+      <li>Trigger one booking event and one WiFi or OTP message to a test number.</li>
+      <li>Confirm both show in the WebEngage staging dashboard, not production.</li>
+      <li>Grep the stage logs for the production licence. Expect zero hits.</li></ul></li>
+  </ol>
+</section>
+
+<style>
+.ckh{display:flex;align-items:center;gap:14px;margin-top:22px}
+.prog{flex:1;height:8px;border-radius:99px;background:var(--mute);overflow:hidden}
+.prog span{display:block;width:0;height:100%;border-radius:99px;background:var(--grn);transition:width .25s}
+.ckn{font-size:13.5px;color:var(--text2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.btn{height:36px;padding:0 14px;border:1px solid var(--line2);border-radius:8px;background:var(--tile);color:var(--text);font:500 13.5px Inter,sans-serif;cursor:pointer}
+.btn:hover{background:var(--mute)}
+.cks{list-style:none;margin:14px 0 0;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--tile);overflow:hidden}
+.cks li+li{border-top:1px solid var(--line)}
+.cks label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;align-items:start;padding:13px 16px;font-size:14.5px;line-height:1.55;color:var(--text);cursor:pointer}
+.cks label:hover{background:var(--panel)}
+.cks input{-webkit-appearance:none;appearance:none;display:grid;place-items:center;width:20px;height:20px;margin:1px 0 0;border:1.5px solid var(--line2);border-radius:6px;background:var(--bg);cursor:pointer}
+.cks input:checked{background:var(--grn);border-color:var(--grn)}
+.cks input:checked::after{content:"";width:10px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:translate(0,-1px) rotate(-45deg)}
+.cks input:checked+span{color:var(--text3);text-decoration:line-through;text-decoration-color:var(--line2)}
+.foot{margin-top:80px;padding-top:24px;border-top:1px solid var(--line);font-size:13px;color:var(--text3)}
+</style>
+<section class="sec" id="checklist">
+  <h2>PR checklist for vendor code<a class="anc" href="#checklist" aria-label="Link to this section"><svg class="ic"><use href="#i-hash"/></svg></a></h2>
+  <p class="lead">Run this on every PR that adds or changes a call to an outside service. Ticks are saved in this browser only.</p>
+  <div class="ckh"><div class="prog"><span id="ckbar"></span></div><span class="ckn" id="ckn"></span><button class="btn" id="ckr" type="button">Reset</button></div>
+  <ul class="cks" id="cks"></ul>
+</section>
+
+<p class="foot">Built from the goSTOPS backend third-party integrations audit (9 Dec 2026), which builds on the 8 Dec audit and the stage server audit. Code read: gostops-be master at 11a93ba0.</p>
+</main>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const X=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=s=>X(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+const I=n=>`<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+
+const vocab=[
+["Django","The Python web framework the backend is built on: URLs, views, database models.","Flutter itself"],
+["View / API view","A function or class that runs when a URL is hit, such as `core/views_v2.py`.","A BLoC or controller"],
+["urls.py","Maps URL paths to views. `project/urls.py` is the root.","GoRouter routes"],
+["Model","A Python class that is a database table, such as `Hostel` in `core/models.py`.","A data class in Isar or Drift"],
+["Signal (post_save)","Code that runs automatically after a model is saved. Easy to miss when reading.","A Stream listener"],
+["Celery","Background job runner. Tasks run on worker processes, not in the user's request.","WorkManager or an isolate"],
+["Celery beat","Celery's scheduler, such as a job at 04:00 daily. Set in `project/settings.py`.","A periodic WorkManager job"],
+["Outbound call","Our backend calls a vendor with `requests.post(...)`.","dio.post from your app"],
+["Webhook","A vendor calls our URL to tell us something happened.","A push notification to the server"],
+["Sync in request","The vendor call runs while the guest's request waits. Slow vendor, slow app.","await on the UI thread"],
+["Timeout","The longest we wait for a vendor. `requests` waits forever without one.","dio receiveTimeout"],
+[".env / env var","Settings read at startup, such as keys and URLs. Different on stage and prod.","--dart-define or flavors"],
+["Configuration row","A database key-value row that changes behaviour without a deploy, such as `webengage_or_wati`.","Firebase Remote Config"],
+["RUN_STATE","Says whether this server is production. Read as `settings.RUNNING_STATE` in code.","kReleaseMode or Flavor.prod"],
+["track_vendor_call","Our helper that counts and times vendor calls for Grafana.","A Firebase Performance trace"],
+["Stage (newqa)","The test server. Its database is a copy of prod for hostels.","Your staging flavor"],
+["Grafana Cloud","Where server logs and metrics go. Anything logged is stored there.","Crashlytics logs"],
+["Tier 0","Code that touches money, guests, keys or locks. Needs stricter review.","Release-blocking code"]];
+
+const folders=[
+["project/","`settings.py` (env vars, beat schedule, vendor URLs), `urls.py`, `ses_backend.py`.","You need a config name, a schedule or a route."],
+["core/","The biggest app: `models.py`, `views_v2.py`, `api_views.py`, `utils.py` (4000+ lines), `signals.py`, `cron.py`, eZee handlers.","Almost always: booking, OTP, eZee webhook, WebEngage, push."],
+["api/","Older guest APIs. `views.py` has guest cancel and refund.","Guest cancel or refund bugs."],
+["payment/","Cashfree: `utils.py`, `cashfree_utils.py`, `views.py` (webhooks), `views_v2.py`, `tasks.py`.","Payments, payment links, refunds."],
+["ezee/","eZee PMS: `provider.py`, `provider_v2.py`, `views.py` (rate webhook, Google), `views_rms.py`, `signals.py`.","Rooms, rates, check-in, pricing."],
+["cafe/","Cafe menu and orders through Rista: `utils.py`, `views_v2.py`.","Cafe orders not reaching the kitchen."],
+["membership/, extras/","Memberships, passes and add-ons. Each creates Cashfree orders.","Membership or add-on payment bugs."],
+["employee/","goCrew APIs: check-in, QID scans, lock tools, Gmail inbox, Cloudflare allowlist.","Any goCrew ticket."],
+["chat/","RocketChat guest chat and its webhook.","Chat messages or chat push."],
+["utils/","Shared vendor helpers: `payment_util.py`, `booking_util.py`, `ezee_util.py`, `webengage_util.py`, `wati_utils.py`, `metrics_util.py`, and the folders `communication/`, `digital_locks/`, `wifi/`, `rms/`, `catalog/`.","Most vendor calls live here."],
+["payu/, razor_pay/, airpay/","Old payment gateways, unused but still routed.","Only when removing them."]];
+
+const hooks=[
+["Cashfree payment","`payment/views.py:547`, `:672`","w","Spoofable IP check, no signature","Mark an order as paid"],
+["Cashfree refund status","`payment/views_v2.py:619`","n","No check at all","Mark any refund SUCCESS and message the guest"],
+["Retrigger payment","`payment/views_v2.py:324`","w","Client secret compared with ==","Run payment handlers on a made-up payload"],
+["eZee booking","`core/views_v2.py:2007`","n","No check at all","Create profiles, door PINs and WiFi accounts"],
+["eZee rate / occupancy","`ezee/views.py:137`","n","No check at all","Change prices that push to eZee and Google"],
+["Mosler lock","`/api/core/v4/mosler/lock-webhook/`","n","No check at all","Overwrite lock state (last write wins)"],
+["Rista / cafe status","`core/api_views.py:1330-1707`","n","No check at all","Change cafe order status and fire messages"],
+["RocketChat hook","`chat/views.py:76`","n","No check at all","Push any text to every guest in a chat"],
+["Spectra WiFi","`core/api_views.py:8065`","n","No check at all","Change WiFi data"],
+["Gmail Pub/Sub","`employee/views_v2.py:3654`","w","No token check, but has dedupe","Trigger inbox processing"],
+["QID pre-check-in","`core/urls_v2.py:37-38`","w","Secret never checked","Limited: it re-fetches by id"],
+["WATI to Zoho ticket","`core/api_views.py:8598`","w","Static bearer, non-constant compare","Create support tickets"],
+["PayU","`payu/views.py`","y","Hash checked","Nothing: it is safe"],
+["Razorpay / Airpay","`razor_pay/`, `airpay/`","n","No check at all","Capture money, write transactions"]];
+
+const actors={app:"Guest app",be:"gostops-be",cf:"Cashfree",ez:"eZee",we:"WebEngage"};
+const seq=[
+["app","be","Book and pay","The app calls the booking API.","`core/views_v2.py:3478` (v4), `:3979` (v5)"],
+["be","ez","Hold the room","eZee creates an unconfirmed booking. This step is guarded on stage.","`core/views_v2.py:3263`; guard in `utils/booking_util.py:73-90`"],
+["be","cf","Create the order","A sync call with no timeout. It also schedules the 10-minute check.","`payment/cashfree_utils.py:81`"],
+["be","app","Return a payment session","The app gets the session it needs to open Cashfree's SDK.",""],
+["app","cf","Guest pays","Payment happens inside Cashfree's SDK on the phone.","Flutter side"],
+["cf","be","Payment webhook","The only signal that marks the booking paid. Safe to receive twice, but not signed.","`payment/views.py:547` → `utils/payment_util.py:667-1136`",1],
+["be","ez","Confirm the booking","eZee confirms it with processBooking.","`utils/payment_util.py:652`"],
+["be","we","Send events","WebEngage events start the WhatsApp, SMS and email journeys.","`core/views_v2.py:3382`, `utils/payment_util.py:464,898`"]];
+
+const areas=[["money","Money","card"],["rooms","Rooms, pricing and cafe","bed"],["msg","Messaging and CRM","msg"],["ops","Locks, ID, AI and infra","key"]];
+const V=[
+["money","Cashfree","h","Payments, payment links, refunds","Create `payment/cashfree_utils.py:81`, refund `payment/utils.py:492`, status `payment/utils.py:280` and `:435`, webhook logic `utils/payment_util.py:667-1136`","Env `CASHFREE_*` (`project/settings.py:753-762`); rows `payment_webhook_ip`, `webengage_or_wati`","No timeouts, retries or stage guard. `payments_of_order` hardcodes live Cashfree and loops forever on HTTP 429. The client secret is logged. The payment webhook is unsigned and the refund webhook has no auth."],
+["money","PayU, Razorpay, Airpay","m","Old gateways, unused but still routed","`payu/`, `razor_pay/views.py:77-98`, `airpay/views.py:65-85`","`PAYU_*`, `RAZORPAY_*`, hostel fields `pg_razor_*`","The Razorpay callback captures real money with no signature check, and Airpay saves any POST. Unroute them after checking the nginx logs."],
+["money","Admitad","l","Affiliate postback on confirmed bookings","`utils/admitad_util.py`; Celery in `membership/tasks.py:27-30`","`ADMITAD_ENABLED` (off by default)","Fine: it runs in Celery with 3 retries and a 10 s timeout."],
+["rooms","eZee","h","Our PMS: rooms, rates, bookings, check-in, folio","`ezee/provider.py`, `ezee/provider_v2.py`, `utils/ezee_util.py`; webhooks `core/views_v2.py:2007` and `ezee/views.py:137`","URL hardcoded to live (`project/settings.py:381`); keys per hostel in `Hostel.booking_engine_*`; rows `non_prod_ezee_hostels`, `allow_booking_in_non_prod`","Only v4/v5 booking create and the RMS push are guarded; cancel, confirm, check-in and folio are not. About 30 calls have no timeout. The AuthCode is logged. Two webhooks are open."],
+["rooms","Google Hotel Center","l","Sends our rates and availability to Google","`utils/catalog/ghc_push.py` (`_post_to_ghc`)","`GHC_SERVICE_ACCOUNT_FILE`, `GHC_ACCOUNT_ID`","The model to copy: one choke point, a 60 s timeout and a production-only guard."],
+["rooms","OTAs","l","Agoda, Booking.com, Goibibo and Ixigo price comparison, read-only","`ezee/views_rms.py:646,683`","Session tokens in rows `*_extranet`","Low risk, though the stage database holds live tokens."],
+["rooms","Rista","h","Cafe menu and orders to the kitchen; Posist and Petpooja are legacy","Orders `cafe/utils.py:1449,2139`; menu `cafe/utils.py:899,931,1859`","`RISTA_URL`, `RISTA_API_KEY`, `RISTA_SECRET_KEY`; branch code per hostel","18 calls with no timeout. With prod keys, stage orders reach real kitchens. Order-status webhooks have no auth."],
+["rooms","Famepilot","m","Pushes guest feedback and syncs reviews","Push `core/utils.py:4125`; sync `utils/famepilot_util.py`","`FAMEPILOT_*`; `Hostel.famepilot_branch_id`","The push runs hourly on every environment, with no timeout."],
+["rooms","EMS","m","Blocks and unblocks room power","`utils/ems_util.py:21`","`EMS_API_URL`, `EMS_API_KEY`, read from `os.environ`","No timeout, and it logs the full request and response."],
+["rooms","WiFi","m","Spectra, BhaiFi and SecureLynkx guest logins","`utils/wifi/`; daily job `core/cron.py:335`","`SPECTRA_*`, `BHAIFI_*`, `SECURELYNKX_BASE_URL`","The daily job runs on every environment. Keys and passwords are logged. The Spectra webhook is open."],
+["msg","WebEngage","h","Events that start WhatsApp, SMS and email journeys, plus transactional WhatsApp","`WebengageEvent` in `core/utils.py:3783` (about 60 callers); `utils/webengage_util.py`; `utils/communication/webengage_notification.py:25`","Two sets: `WEBENGAGE_API_URL`, `_LICENSE_CODE`, `_API_KEY` and `WEBENGAGE_BASE_URL`; plus one `WEBENGAGE_*_URL` per message","The prod licence is hardcoded in fallbacks. OTP and WiFi share one var. `create_user` forces opt-in. No guard on any path."],
+["msg","WATI","h","WhatsApp invites, OTA OTP, payment links, feedback","`utils/wati_utils.py:36`, `core/cron.py:188`, `payment/utils.py:67`, `utils/ota_otp_util.py:107`","`WATI_URL`, `WATI_TOKEN`; row `webengage_or_wati` (1 means WATI)","No guard, no timeout, and errors are swallowed. The OTP is logged in plain text."],
+["msg","Exotel","m","SMS OTP; our only live SMS vendor","`core/utils.py:1392`, `utils/exotel_utils.py:18`; runs in a thread from `core/signals.py:97`","`EXOTEL_*`","Login and signup skip the SMS on non-prod, but `send_otp_code` and the OTA OTP do not."],
+["msg","Email","m","SES, SMTP and a Lambda for internal mail","`project/ses_backend.py:25`, `utils/communication/email_util.py:19`","`AWS_SES_REGION_NAME`, `EMAIL_HOST*`","No stage guard on guest email."],
+["msg","Gmail API","m","CX inboxes: read, reply, watch","`utils/gmail_util.py:322`; webhook `employee/views_v2.py:3654`","Row `cx_gmail_inboxes`; `GMAIL_*`","The daily watch job runs on every environment and may steal prod's notifications. No Pub/Sub token check."],
+["msg","Firebase FCM","h","App push notifications","`Send_notification` in `core/utils.py:696`","`FIREBASE_SERVICE_ACCOUNT_PATH`","Sends to every active device token with no guard. The admin key file is in git."],
+["msg","Mixpanel","l","Analytics","`utils/mixpanel.py:22`","`MIXPANEL_TOKEN`","Stage only pollutes the data."],
+["msg","Zoho","l","CRM leads (guarded) and Desk tickets (not guarded)","`core/zoho_utils.py`","`ZOHO_*`","`zoho_utils_old.py` is dead code."],
+["msg","RocketChat, Amity","m","Guest chat; Amity is legacy","`chat/rocket_chat.py`; hook `chat/views.py:76`","`ROCKET_CHAT_URL`, `AUTH_TOKEN`, `USER_ID`","About 20 calls with no timeout. The hook has no auth and can push text to every guest in a chat. Amity has a hardcoded token."],
+["msg","Nugget, Osvi, Zendesk","l","Support widget, voice agent, old support form","`utils/nugget.py`; Zendesk `core/views.py:2345`","`ZENDESK_*`","Nugget logs its auth header. Zendesk is still routed."],
+["ops","Mosler v3 and v4","h","Door PINs","`utils/digital_locks/mosler.py`; called from `core/ezee_util.py:172-177`","`MOSLER_*`, `MOSLER_V4_*`; row `mosler_v4_hostels`","v3 has no timeout, v4 has 15 s. No stage guard. The webhook has no auth. Checkout never revokes the PIN at the vendor."],
+["ops","Alista v1 and v2","h","Door passcodes","`utils/digital_locks/alista.py`","`ALISTA_*`; row `alista_version`","v1 sends no auth header. v2 logs passcodes in a TEMP debug line."],
+["ops","QID","m","Guest ID scans and pre-check-in","`employee/qid_utils.py`, `utils/qid_utils.py`","`QID_*`; rows `qid_precheckin_*`","15 calls with no timeout. Webhooks never check the secret. The token and ID data are logged."],
+["ops","Signzy","m","Aadhaar OKYC","`core/kyc_utils.py`","Env keys","No timeout. The full response is logged. The error path uses an undefined name and crashes."],
+["ops","Anthropic (Admin AI)","m","Staff admin assistant","`utils/admin_ai_util.py`","`ANTHROPIC_API_KEY`, `ADMIN_AI_ENABLED`, `ADMIN_AI_MODEL`","The secret filter misses `door_lock_pin`, so PINs and config secrets can reach the model."],
+["ops","OpenAI","l","Classifies CX emails","`utils/support_inbox_util.py:20-66`","`OPENAI_API_KEY`","8 s timeout. Sends guest email text."],
+["ops","AWS S3 and MQ","m","Files and the Celery broker","`utils/aws_util.py`","`AWS_*`, `CELERY_BROKER_URL`","The bucket comes from env only. Check that stage does not point at the prod bucket."],
+["ops","Cloudflare","l","Staff IP allowlist","`employee/cloudflare_utils.py:21-24`","`CLOUDFLARE_*`","Trusts a forgeable X-Forwarded-For."],
+["ops","Sentry","l","Error reporting","`project/settings.py:569`","DSN hardcoded","No environment tag, so stage and prod errors mix. `send_default_pii=True`."],
+["ops","Google and Facebook login","l","Social login","`api/app/social/<backend>/`","`GOOGLE_SOCIAL_*`, `FB_SOCIAL_*`","The token audience may not be checked (to verify)."],
+["ops","Mailchimp, currconv","l","Dead or nearly dead","`core/utils.py:202`, `core/utils.py:116`","Hardcoded keys","Rotate the keys and delete the code."]];
+
+const risks=[
+["Stage can act on real eZee bookings","0","`project/settings.py:381` + prod-copy credentials","One eZee choke point that applies `non_prod_ezee_hostels` to every write"],
+["Stage can message real guests","0","WebEngage, WATI, Exotel, FCM, email, WiFi job","The WebEngage staging runbook below"],
+["The refund webhook has no auth, so anyone can mark a refund SUCCESS","0","`payment/views_v2.py:619`","Verify the Cashfree signature"],
+["A forged Cashfree payment webhook marks orders paid","0","`payment/views.py:574`","Signature plus amount check"],
+["A forged eZee rate webhook changes prices on eZee and Google","0","`ezee/views.py:137`","An IP header set by the load balancer, or a shared secret"],
+["Open webhooks for eZee booking, Mosler, cafe, RocketChat, Spectra, Gmail","0/1","See the webhooks table","A shared secret or signature per vendor"],
+["Stage can send real refunds; `payments_of_order` always hits live","0","`payment/utils.py:435`","Env URL plus a stage guard on refunds"],
+["Secrets and guest data in logs shipped to Grafana","0","Across vendors","One redaction filter in `core/loggers.py`, then rotate keys"],
+["232 calls with no timeout, mostly inside guest requests","1","`ezee/provider.py`, `payment/utils.py`, `cafe/utils.py`","A shared `vendor_session` with a default timeout and metrics"],
+["Admin AI can send door PINs and secrets to Anthropic","0","`utils/admin_ai_util.py:88`","Fix the regex, add `lock_details`, block Configuration secrets"],
+["Old gateways routed with no signature check","0","`project/urls.py:81-84`","Unroute after a traffic check"],
+["Coupon holds stick when the 10-minute check fails","1","`payment/tasks.py:30`","A daily sweep of old APPLIED usages"],
+["`track_vendor_call` reports HTTP errors as success","2","`utils/metrics_util.py:150`","Record the status code"],
+["Door access is never revoked at the vendor on checkout","1","`utils/booking_util.py:449`","Call revoke on checkout"],
+["Hardcoded keys for Mailchimp, currconv, Sentry and Amity","1","See the vendor directory","Rotate, move to env, delete dead code"],
+["Dead or duplicate code","2","Old Zoho, eZee v1/v2, Posist, Petpooja, Zendesk, Amity","Delete in small PRs"]];
+
+const dbg=[
+["Guest paid but the booking shows failed or pending","Cashfree, eZee","`utils/payment_util.py:667-1136`; view `payment/views.py:547`","Did the webhook arrive? Did the 10-minute check run? Did the eZee confirm fail?"],
+["Coupon still marked used after a failed payment","Cashfree","`utils/payment_util.py:865`","Was Celery up? Did `process_missing_webhook` swallow an error (`payment/tasks.py:30`)?"],
+["Refund shows done but the guest got nothing","Cashfree","`payment/utils.py:492`; webhook `payment/views_v2.py:619`","The refund row is written after the call (`utils/booking_cancel_util.py:104`). Check Cashfree by order id."],
+["App spinner hangs on booking or payment","Any sync vendor","The step's view in `core/views_v2.py`","Which vendor call in that view has no timeout?"],
+["Wrong price shown, or a sudden price jump","eZee, RMS, Google","`ezee/views.py:137`, `utils/rms/`","Price jobs between 04:00 and 06:00, and `apply_last_minute_factors` every 5 minutes."],
+["Door PIN missing or wrong","Mosler, Alista","`core/ezee_util.py:172-177`","Rows `mosler_v4_hostels` and `alista_version`; the lock webhook."],
+["Guest didn't get a WhatsApp or OTP","WebEngage, WATI, Exotel","Row `webengage_or_wati`","WATI and Exotel swallow errors, so search logs by phone. OTP and WiFi share one var."],
+["No push notification","FCM","`core/utils.py:696`","Is the device token active? Is the Firebase key path set?"],
+["Cafe order not in the kitchen","Rista","`cafe/utils.py:1449,2139`","The hostel's branch code. Orders are placed only after payment (`utils/payment_util.py:322`)."],
+["Check-in fails in goCrew","eZee, QID","`employee/api_views.py:1187`, `core/helpers/check_in.py:11`","QID scan errors in `employee/qid_utils.py`."],
+["WiFi creds not received","Spectra, WebEngage","`utils/wifi/interface.py:80`","The 06:30 daily job `core/cron.py:335`, and `WEBENGAGE_WIFI_CREDS_URL`."],
+["CX email not classified or not received","Gmail, OpenAI","`employee/views_v2.py:3654`","Did stage's daily `watch_gmail_inboxes` take over the watch?"],
+["Grafana shows success but guests complain","Any","`utils/metrics_util.py:150`","HTTP errors count as success unless raised inside the block."]];
+
+const gen=["Find the call: grep the vendor's env var, such as `RISTA_URL`, or its helper function.","Find who calls it. Check `signals.py` and Celery `tasks.py` too: they run without an obvious caller.","Decide if it is sync or async. Sync bugs show as slow screens; async bugs as \"late or never\".","Search Grafana by phone, booking id or order id. Errors are often swallowed, so no error log proves nothing.","Check the Configuration rows that switch its behaviour, listed in each vendor row above.","Never test money, messages or PINs on stage until its env is confirmed as sandbox."];
+
+const env=[
+["`WEBENGAGE_LICENSE_CODE`","Both clients","Staging licence. The web uses `z13410488c`; confirm the backend should match."],
+["`WEBENGAGE_API_KEY`","Both clients","Staging REST API key"],
+["`WEBENGAGE_API_URL`","WebengageEvent","Staging data-centre host (…/v1/accounts)"],
+["`WEBENGAGE_BASE_URL`","WebEngageUtil","The same staging host"],
+["`WEBENGAGE_WIFI_CREDS_URL`","WiFi and OTP (a bug)","Staging WiFi URL, after the PR splits it"],
+["`WEBENGAGE_WATI_URL`, `_FEEDBACK_URL`, `_OTA_PAYMENT_URL`, `_OTA_OTP_URL`","WebEngageNotification","Staging transactional URLs"],
+["`RUN_STATE`","Everything","Not production (confirmed on 8 Dec)"]];
+
+const ck=["Every outbound call has a `timeout=`. 10 s is a sane default; go longer only with a reason.","The call is wrapped in `track_vendor_call`, and non-2xx responses raise inside the block.","Real side effects (money, messages, PINs, eZee writes, paid checks) are blocked or allowlisted outside production.","Vendor URLs come from env or settings. No hardcoded live URLs or keys.","Nothing secret or personal is logged: keys, tokens, OTPs, passcodes, ID numbers or full payloads.","If it runs inside a guest request, you asked whether it can move to Celery.","Any new webhook checks a signature or secret with a constant-time compare, and is safe to receive twice.","Webhooks that change money compare the amount to our own record.","Celery beat jobs that call a vendor are gated to production.","You grepped for other copies of the same client and fixed or flagged them.","Tier 0 code has two reviewers."];
+
+/* ---------- render ---------- */
+$('t-vocab').innerHTML=vocab.map(v=>`<tr><td>${X(v[0])}</td><td>${md(v[1])}</td><td><span class="flut">${X(v[2])}</span></td></tr>`).join('');
+$('t-map').innerHTML=folders.map(f=>`<tr><td><code>${X(f[0])}</code></td><td>${md(f[1])}</td><td>${md(f[2])}</td></tr>`).join('');
+const HK={n:["b-red","None"],w:["b-amb","Weak"],y:["b-grn","OK"]};
+$('t-hooks').innerHTML=hooks.map(h=>`<tr><td>${X(h[0])}</td><td>${md(h[1])}</td><td><span class="badge ${HK[h[2]][0]}">${HK[h[2]][1]}</span><span class="sub">${X(h[3])}</span></td><td>${X(h[4])}</td></tr>`).join('');
+$('seq').innerHTML=seq.map((s,i)=>`<li class="sq${s[5]?' key':''}"><span class="sqn">${i+1}</span><div class="sqf"><span class="act a-${s[0]}"><i></i>${actors[s[0]]}</span>${I('aright')}<span class="act a-${s[1]}"><i></i>${actors[s[1]]}</span></div><div class="sqb"><b>${X(s[2])}</b><p>${md(s[3])}</p>${s[4]?`<span class="sqc">${md(s[4])}</span>`:''}</div></li>`).join('');
+const RL={h:["b-red","High"],m:["b-amb","Medium"],l:["b-grn","Low"]};
+$('vlist').innerHTML=areas.map(a=>`<div class="vgh" data-g="${a[0]}">${I(a[2])}${X(a[1])}</div>`+V.filter(v=>v[0]===a[0]).map(v=>`<details class="vr" data-a="${v[0]}" data-r="${v[2]}"><summary><span><span class="vn">${X(v[1])}</span><span class="vu">${X(v[3])}</span></span><span class="badge ${RL[v[2]][0]}">${RL[v[2]][1]}</span><svg class="ic chev" aria-hidden="true"><use href="#i-down"/></svg></summary><div class="vb"><div class="vk"><span>Where to start</span><p>${md(v[4])}</p></div><div class="vk"><span>Config</span><p>${md(v[5])}</p></div><div class="vk w"><span>Watch out for</span><p>${md(v[6])}</p></div></div></details>`).join('')).join('')+`<div class="vempty" id="vempty" hidden>No vendors match these filters.</div>`;
+const TB={"0":"b-red","0/1":"b-red","1":"b-amb","2":"b-neu"};
+$('risklist').innerHTML=risks.map((r,i)=>`<li class="rk"><span class="rn">${i+1}</span><div class="rt"><b>${md(r[0])}</b><span>${md(r[2])}</span></div><span class="badge ${TB[r[1]]}">Tier ${X(r[1])}</span><div class="rf"><i>Fix</i>${md(r[3])}</div></li>`).join('');
+$('t-dbg').innerHTML=dbg.map(d=>`<tr><td>${X(d[0])}</td><td>${X(d[1])}</td><td>${md(d[2])}</td><td>${md(d[3])}</td></tr>`).join('');
+$('gen').innerHTML=gen.map(g=>`<li><span>${md(g)}</span></li>`).join('');
+$('t-env').innerHTML=env.map(e=>`<tr><td>${md(e[0])}</td><td>${X(e[1])}</td><td>${md(e[2])}</td></tr>`).join('');
+for(const t of document.querySelectorAll('table.stack')){const hs=[...t.querySelectorAll('thead th')].map(h=>h.textContent);for(const tr of t.querySelectorAll('tbody tr'))[...tr.children].forEach((td,i)=>td.dataset.l=hs[i]||'')}
+
+/* ---------- checklist ---------- */
+let saved=[];try{saved=JSON.parse(localStorage.getItem('gsbe-check-v1')||'[]')}catch(err){}
+$('cks').innerHTML=ck.map((c,i)=>`<li><label for="ck${i}"><input type="checkbox" id="ck${i}"${saved[i]?' checked':''}><span>${md(c)}</span></label></li>`).join('');
+const ckSync=()=>{const b=ck.map((_,i)=>$('ck'+i).checked),n=b.filter(Boolean).length;$('ckn').textContent=`${n} of ${ck.length} done`;$('ckbar').style.width=(n/ck.length*100)+'%';try{localStorage.setItem('gsbe-check-v1',JSON.stringify(b))}catch(err){}};
+$('cks').addEventListener('change',ckSync);
+$('ckr').addEventListener('click',()=>{ck.forEach((_,i)=>$('ck'+i).checked=false);ckSync()});
+ckSync();
+
+/* ---------- vendor filters ---------- */
+let area='all',hiOnly=false;
+const vapply=()=>{let n=0;
+  for(const r of document.querySelectorAll('.vr')){const ok=(area==='all'||r.dataset.a===area)&&(!hiOnly||r.dataset.r==='h');r.classList.toggle('fo',!ok);if(ok)n++}
+  for(const g of document.querySelectorAll('.vgh'))g.classList.toggle('fo',![...document.querySelectorAll(`.vr[data-a="${g.dataset.g}"]`)].some(r=>!r.classList.contains('fo')));
+  $('vempty').hidden=n>0;$('vcount').textContent=`Showing ${n} of ${V.length}`};
+const setArea=a=>{area=a;for(const b of document.querySelectorAll('#seg button'))b.setAttribute('aria-pressed',String(b.dataset.a===a));vapply()};
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setArea(b.dataset.a)});
+$('fhi').addEventListener('change',e=>{hiOnly=e.target.checked;vapply()});
+const resetVendors=()=>{hiOnly=false;$('fhi').checked=false;setArea('all')};
+vapply();
+
+/* ---------- code tabs ---------- */
+let tab=0;
+const tabs=[...document.querySelectorAll('.ctab')];
+const setTab=i=>{tab=i;tabs.forEach(t=>{const on=+t.dataset.t===i;t.setAttribute('aria-selected',String(on));t.tabIndex=on?0:-1});for(const p of document.querySelectorAll('.cpanel'))p.hidden=+p.dataset.p!==i};
+document.querySelector('.ctabs').addEventListener('click',e=>{const t=e.target.closest('.ctab');if(t)setTab(+t.dataset.t)});
+document.querySelector('.ctabs').addEventListener('keydown',e=>{if(!e.target.classList.contains('ctab'))return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=(tab+(e.key==='ArrowRight'?1:2))%3;setTab(n);tabs[n].focus()}});
+$('ccopy').addEventListener('click',async()=>{const pre=document.querySelector(`.cpanel[data-p="${tab}"] pre`),l=$('ccopyl');try{await navigator.clipboard.writeText(pre.textContent);l.textContent='Copied'}catch(err){const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);l.textContent='Selected, press Ctrl+C'}setTimeout(()=>{l.textContent='Copy'},1800)});
+
+/* ---------- drawer ---------- */
+const side=$('side'),scrim=$('scrim'),menu=$('menu'),narrow=matchMedia('(max-width:1023px)');
+const openNav=()=>{side.classList.add('open');scrim.hidden=false;menu.setAttribute('aria-expanded','true');document.documentElement.style.overflow='hidden';const a=side.querySelector('a.on')||side.querySelector('a');if(a)a.focus()};
+const closeNav=back=>{if(!side.classList.contains('open'))return;side.classList.remove('open');scrim.hidden=true;menu.setAttribute('aria-expanded','false');document.documentElement.style.overflow='';if(back)menu.focus()};
+menu.addEventListener('click',openNav);
+scrim.addEventListener('click',()=>closeNav(true));
+$('sclose').addEventListener('click',()=>closeNav(true));
+side.addEventListener('click',e=>{if(e.target.closest('a')&&narrow.matches)closeNav(false)});
+narrow.addEventListener('change',()=>closeNav(false));
+
+/* ---------- scrollspy ---------- */
+const links=[...document.querySelectorAll('#snav a')],secs=[...document.querySelectorAll('main .sec')];
+const spy=()=>{const y=Math.max($('top').offsetHeight+40,Math.min(innerHeight*.35,280));let cur=secs[0];for(const s of secs)if(s.getBoundingClientRect().top-y<=0)cur=s;if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)cur=secs[secs.length-1];for(const a of links)a.classList.toggle('on',a.getAttribute('href')==='#'+cur.id)};
+let spyQ=false;addEventListener('scroll',()=>{if(spyQ)return;spyQ=true;requestAnimationFrame(()=>{spyQ=false;spy()})},{passive:true});
+spy();
+
+/* ---------- find in page ---------- */
+const root=$('content'),q=$('q'),fc=$('fc'),fp=$('fp'),fn=$('fn'),fx=$('fx'),fk=$('fk');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SKIP={SCRIPT:1,STYLE:1,BUTTON:1,INPUT:1,TEXTAREA:1,KBD:1};
+let marks=[],cur=-1,timer=0,opened=[];
+const textNodes=()=>{const out=[],w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(n){if(!n.nodeValue.trim())return NodeFilter.FILTER_REJECT;for(let e=n.parentElement;e&&e!==root;e=e.parentElement){if(SKIP[e.tagName]||e instanceof SVGElement)return NodeFilter.FILTER_REJECT;if(e.hidden&&!e.classList.contains('cpanel'))return NodeFilter.FILTER_REJECT}return NodeFilter.FILTER_ACCEPT}});let n;while((n=w.nextNode()))out.push(n);return out};
+const clearMarks=()=>{const ps=new Set();for(const m of marks){const p=m.parentNode;if(!p)continue;p.replaceChild(document.createTextNode(m.textContent),m);ps.add(p)}ps.forEach(p=>p.normalize());marks=[];cur=-1};
+const closeOpened=()=>{for(const d of opened)d.open=false;opened=[]};
+const shown=m=>{const r=m.getBoundingClientRect();return r.width>0||r.height>0};
+const nearest=()=>{const y=$('top').offsetHeight;for(let i=0;i<marks.length;i++)if(shown(marks[i])&&marks[i].getBoundingClientRect().top>=y)return i;for(let i=0;i<marks.length;i++)if(shown(marks[i]))return i;return 0};
+const reveal=m=>{const r=m.closest('.vr,.vgh');if(r&&r.classList.contains('fo'))resetVendors();for(let d=m.closest('details');d;d=d.parentElement&&d.parentElement.closest('details'))if(!d.open){d.open=true;opened.push(d)}const p=m.closest('.cpanel');if(p&&p.hidden)setTab(+p.dataset.p)};
+const ui=()=>{const s=q.value.trim(),has=marks.length>0;fx.hidden=!s;fk.hidden=!!s;fp.disabled=fn.disabled=!has;fc.classList.toggle('no',s.length>1&&!has);fc.textContent=!s?'':s.length<2?'Keep typing…':has?`${cur+1} of ${marks.length}`:'No matches'};
+const go=(i,smooth)=>{if(!marks.length)return;if(marks[cur])marks[cur].classList.remove('cur');cur=((i%marks.length)+marks.length)%marks.length;const m=marks[cur];reveal(m);m.classList.add('cur');ui();requestAnimationFrame(()=>m.scrollIntoView({block:'center',inline:'nearest',behavior:smooth&&!reduce?'smooth':'auto'}))};
+const run=()=>{timer=0;const s=q.value.trim().toLowerCase();clearMarks();
+  if(s.length<2){ui();return}
+  for(const n of textNodes()){const t=n.nodeValue,l=t.toLowerCase();let i=l.indexOf(s);if(i<0)continue;const f=document.createDocumentFragment();let last=0;
+    while(i>=0){if(i>last)f.append(t.slice(last,i));const m=document.createElement('mark');m.className='hl';m.textContent=t.slice(i,i+s.length);f.append(m);marks.push(m);last=i+s.length;i=l.indexOf(s,last)}
+    if(last<t.length)f.append(t.slice(last));n.parentNode.replaceChild(f,n)}
+  if(marks.length)go(nearest(),false);else ui()};
+const reset=()=>{clearTimeout(timer);timer=0;q.value='';clearMarks();closeOpened();ui()};
+q.addEventListener('input',()=>{clearTimeout(timer);if(!q.value.trim()){reset();return}timer=setTimeout(run,140)});
+q.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){e.preventDefault();if(timer){clearTimeout(timer);run();return}if(marks.length)go(cur+(e.shiftKey?-1:1),true)}
+  else if(e.key==='Escape'){e.preventDefault();if(q.value)reset();else q.blur()}});
+fn.addEventListener('click',()=>go(cur+1,true));
+fp.addEventListener('click',()=>go(cur-1,true));
+fx.addEventListener('click',()=>{reset();q.focus()});
+document.addEventListener('keydown',e=>{const typing=e.target.closest&&e.target.closest('input,textarea,[contenteditable="true"]');
+  if((e.key==='k'||e.key==='K')&&(e.metaKey||e.ctrlKey)||(e.key==='/'&&!typing)){e.preventDefault();q.focus();q.select()}
+  else if(e.key==='Escape')closeNav(true)});
+ui();
+}
+</script>
+</body>
+</html>
